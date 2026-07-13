@@ -1,4 +1,10 @@
-import {getCountPictures, getPicture, getPictureByDate, getPicturesByStartEndDate} from "../Services/apodService";
+import {
+    getCountPictures,
+    getCountService,
+    getPicture,
+    getPictureByDate,
+    getPicturesByStartEndDate
+} from "../Services/apodService";
 import {APOD} from "../Models/APOD";
 import fs from "node:fs";
 import path from "path";
@@ -39,11 +45,11 @@ export default class apodController {
 
         let result: object[] = [];
 
-        // if(start_date === undefined || end_date === undefined) {
-        //     if(count !== undefined) {
-        //         result =
-        //     }
-        // }
+        if(start_date === undefined || end_date === undefined) {
+            if(count !== undefined) {
+                result = getCountService(file, count);
+            }
+        }
 
         if(count === undefined) {
             if(start_date !== undefined && end_date !== undefined) {
@@ -52,15 +58,10 @@ export default class apodController {
         }
 
         console.log(paginationStart, paginationEnd, result.length);
-        return result.slice(paginationStart, paginationEnd + 1);
+        return result.slice(paginationStart, paginationEnd);
     }
 
     static getPicturesCount(file: string, count: number) {
-        let result: object[] = [];
-        let pictures = getCountPictures(file, count);
-        for(let i = 0; i < count; i++) {
-            result.push(getPictureByDate(file, pictures[i].date));
-        }
-        return result;
+        return getCountService(file, count);
     }
 }
