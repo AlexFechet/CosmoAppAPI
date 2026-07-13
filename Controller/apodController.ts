@@ -48,17 +48,18 @@ export default class apodController {
         if(start_date === undefined || end_date === undefined) {
             if(count !== undefined) {
                 result = getCountService(file, count);
+                return result.slice(paginationStart, paginationEnd);
             }
         }
 
         if(count === undefined) {
             if(start_date !== undefined && end_date !== undefined) {
                 result = getPicturesByStartEndDate(file, req_query);
+                return result.slice(paginationStart, paginationEnd);
             }
         }
 
-        console.log(paginationStart, paginationEnd, result.length);
-        return result.slice(paginationStart, paginationEnd);
+        return 'bad request';
     }
 
     static getPicturesCount(file: string, count: number) {

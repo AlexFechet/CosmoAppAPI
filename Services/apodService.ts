@@ -1,5 +1,4 @@
 import {APOD} from "../Models/APOD";
-import {fileURLToPath} from "url";
 import fs from "node:fs";
 import path from "path";
 
