@@ -1,4 +1,4 @@
-import {getPicture, getPictureByDate} from "../Services/apodService";
+import {getPicture, getPictureByDate, getPicturesByStartEndDate} from "../Services/apodService";
 import {APOD} from "../Models/APOD";
 
 export default class apodController {
@@ -20,16 +20,36 @@ export default class apodController {
             return 'bad dates'
         }
 
-        let startDate = new Date(req_query.start_date);
-        let endDate = new Date(req_query.end_date);
+        return getPicturesByStartEndDate(file, req_query);
+    }
 
-        let photoData = new Date(startDate);
-        let result : object[] = [];
-        while(photoData <= endDate) {
-            let photos_result : object = getPictureByDate(file, photoData.toISOString().split("T")[0]);
-            result.push(photos_result);
-            photoData.setUTCDate(photoData.getUTCDate() + 1);
+    static getPicturesWithPagination(file: string, req_query) {
+        let start_date = req_query.start_date || undefined;
+        let end_date = req_query.end_date || undefined;
+        let count = req_query.count || undefined;
+
+        let paginationStart = req_query.pagination_start || undefined;
+        let paginationEnd = req_query.pagination_end || undefined;
+
+        if(paginationStart === undefined || paginationEnd === undefined) {
+            return 'bad parameters'
         }
-        return result;
+
+        let result: object[] = [];
+
+        // if(start_date === undefined || end_date === undefined) {
+        //     if(count !== undefined) {
+        //         result =
+        //     }
+        // }
+
+        if(count === undefined) {
+            if(start_date !== undefined && end_date !== undefined) {
+                result = getPicturesByStartEndDate(file, req_query);
+            }
+        }
+
+        console.log(paginationStart, paginationEnd, result.length);
+        return result.slice(paginationStart, paginationEnd + 1);
     }
 }

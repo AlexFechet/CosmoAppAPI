@@ -24,7 +24,14 @@ router.get('/apod/photos/:date', (req, res) => {
 });
 
 router.get('/apod/photos/', (req, res) => {
-    res.send(apodController.getPicturesStartEndDate('../responses/june05.json', req.query));
+    let paginationStart = req.query.pagination_start || undefined;
+    let paginationEnd = req.query.pagination_end || undefined;
+
+    if(paginationStart !== undefined || paginationEnd !== undefined) {
+        res.send(apodController.getPicturesWithPagination('../responses/june05.json', req.query));
+    } else {
+        res.send(apodController.getPicturesStartEndDate('../responses/june05.json', req.query));
+    }
 });
 
 app.listen(port, () => {

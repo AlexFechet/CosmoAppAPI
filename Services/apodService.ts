@@ -26,3 +26,17 @@ export function getPictureByDate(file : String, date) {
     }
     return ({"data": photo.date, "title": photo.title, "explanation": photo.explanation, "url": photo.url});
 }
+
+export function getPicturesByStartEndDate(file : String, req_query) {
+    let startDate = new Date(req_query.start_date);
+    let endDate = new Date(req_query.end_date);
+
+    let photoData = new Date(startDate);
+    let result : object[] = [];
+    while(photoData <= endDate) {
+        let photos_result : object = getPictureByDate(file, photoData.toISOString().split("T")[0]);
+        result.push(photos_result);
+        photoData.setUTCDate(photoData.getUTCDate() + 1);
+    }
+    return result;
+}
