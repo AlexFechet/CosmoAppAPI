@@ -1,5 +1,7 @@
-import {getPicture, getPictureByDate, getPicturesByStartEndDate} from "../Services/apodService";
+import {getCountPictures, getPicture, getPictureByDate, getPicturesByStartEndDate} from "../Services/apodService";
 import {APOD} from "../Models/APOD";
+import fs from "node:fs";
+import path from "path";
 
 export default class apodController {
     public constructor() {
@@ -51,5 +53,14 @@ export default class apodController {
 
         console.log(paginationStart, paginationEnd, result.length);
         return result.slice(paginationStart, paginationEnd + 1);
+    }
+
+    static getPicturesCount(file: string, count: number) {
+        let result: object[] = [];
+        let pictures = getCountPictures(file, count);
+        for(let i = 0; i < count; i++) {
+            result.push(getPictureByDate(file, pictures[i].date));
+        }
+        return result;
     }
 }

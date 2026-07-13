@@ -40,3 +40,18 @@ export function getPicturesByStartEndDate(file : String, req_query) {
     }
     return result;
 }
+
+export function getCountPictures(file, count) {
+    let data = fs.readFileSync(path.join(__dirname, '../responses/june05.json'), 'utf8').toString();
+    const pictures : APOD[] = JSON.parse(data);
+    fisherYatesShuffle(pictures);
+    return pictures.slice(0, count);
+}
+
+function fisherYatesShuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
