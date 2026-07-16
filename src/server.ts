@@ -2,7 +2,8 @@ import express from 'express';
 import * as fs from "node:fs";
 import path from 'path';
 import { fileURLToPath } from 'url';
-import {dataInterface} from "../fileTypes/dataInterface";
+import {APOD} from "../Models/APOD";
+import apodController from "../Controller/apodController";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,23 +16,24 @@ router.get('/test', (req, res) => res.send('Hello world !'));
 app.use('/', router);
 
 router.get('/apod/today', (req, res) => {
-    let data = fs.readFileSync(path.join(__dirname, '../responses/today.json'), 'utf8').toString();
-    res.send(JSON.parse(data));
+    res.send(apodController.getTodayPicture('../responses/today.json'));
 });
 
 router.get('/apod/photos/:date', (req, res) => {
-    let data = fs.readFileSync(path.join(__dirname, '../responses/june05.json'), 'utf8').toString();
+    res.send(apodController.getDateSpecificPicture('../responses/june05.json', req));
+});
 
-    const pictures : dataInterface[] = JSON.parse(data);
+router.get('/apod/photos/', (req, res) => {
+    let paginationStart = req.query.pagination_start || undefined;
+    let paginationEnd = req.query.pagination_end || undefined;
+    let count = req.query.count;
 
-    let pictureData = req.params.date;
-
-    let photo = pictures.find(p => p.date === pictureData);
-
-    if(photo === undefined) {
-        res.send('404 Not Found');
+    if(paginationStart !== undefined || paginationEnd !== undefined) {
+        res.send(apodController.getPicturesWithPagination('../responses/june05.json', req.query));
+    } else if(count !== undefined) {
+        res.send(apodController.getPicturesCount('../responses/june05.json', count));
     } else {
-        res.send({"data": photo.date, "title": photo.title, "explanation": photo.explanation, "url": photo.url});
+        res.send(apodController.getPicturesStartEndDate('../responses/june05.json', req.query));
     }
 });
 
